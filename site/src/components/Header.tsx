@@ -1,8 +1,8 @@
-import { ArrowLeft, Moon, Search, Sun } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Moon, Search, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { goBack, useRoute } from "@/lib/router";
-import { useTheme } from "@/lib/store";
+import { useLearned, useTheme } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const openSearch = () => window.dispatchEvent(new Event("open-search"));
@@ -15,36 +15,80 @@ function GitHub() {
   );
 }
 
-export function Header() {
+export function Header({ total }: { total?: number }) {
   const route = useRoute();
   const { theme, toggle } = useTheme();
-  const link = (href: string, text: string, on: boolean) => (
-    <a href={href} className={cn("rounded-md px-2.5 py-1 text-sm transition-colors hover:text-foreground", on ? "font-medium text-foreground" : "text-muted-foreground")}>{text}</a>
+  const { ids } = useLearned();
+
+  const navLink = (href: string, text: string, active: boolean) => (
+    <a
+      href={href}
+      className={cn(
+        "rounded-lg px-3 py-1.5 text-sm transition-all",
+        active
+          ? "bg-muted font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)]"
+          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+      )}
+    >
+      {text}
+    </a>
   );
+
   return (
-    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur">
-      {route !== "/" && <Button variant="ghost" size="sm" onClick={goBack} aria-label="Quay lại"><ArrowLeft /><span className="hidden md:inline">Quay lại</span></Button>}
-      <a href="/" className="mr-3 flex items-center gap-2 font-semibold tracking-tight">
-        <svg viewBox="0 0 32 32" className="size-6" aria-hidden="true">
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md">
+      {route !== "/" && (
+        <Button variant="ghost" size="sm" onClick={goBack} aria-label="Quay lại" className="-ml-1.5 text-muted-foreground hover:text-foreground">
+          <ArrowLeft />
+          <span className="hidden md:inline">Quay lại</span>
+        </Button>
+      )}
+      <a href="/" className="mr-2 flex items-center gap-2.5 font-semibold tracking-tight transition-opacity hover:opacity-90">
+        <svg viewBox="0 0 32 32" className="size-7 shrink-0 rounded-lg shadow-xs" aria-hidden="true">
           <rect width="32" height="32" rx="8" className="fill-foreground" />
-          <rect x="6" y="16" width="4" height="10" rx="1" className="fill-background" />
-          <rect x="12" y="10" width="4" height="16" rx="1" className="fill-background" />
-          <rect x="18" y="6" width="4" height="20" rx="1" fill="#fbbf24" />
-          <rect x="24" y="13" width="4" height="13" rx="1" className="fill-background" />
+          <rect x="6" y="17" width="4" height="9" rx="1.2" className="fill-background/80" />
+          <rect x="12" y="11" width="4" height="15" rx="1.2" className="fill-background/90" />
+          <rect x="18" y="6" width="4" height="20" rx="1.2" fill="var(--brand)" />
+          <rect x="24" y="13" width="4" height="13" rx="1.2" className="fill-background/85" />
         </svg>
-        <span className="hidden sm:inline">Algorithm Visualizer</span>
+        <span className="hidden text-[15px] sm:inline">Algorithm Visualizer</span>
       </a>
-      <nav className="flex items-center">
-        {link("/", "Bài tập", route === "/" || route.startsWith("/p/"))}
-        {link("/topics", "Chủ đề", route === "/topics")}
+      <nav className="flex items-center gap-1">
+        {navLink("/", "Bài tập", route === "/" || route.startsWith("/p/"))}
+        {navLink("/topics", "Chủ đề", route === "/topics")}
       </nav>
-      <div className="ml-auto flex items-center gap-1">
-        <Button variant="outline" size="sm" className="w-9 justify-center text-muted-foreground sm:w-56 sm:justify-between" onClick={openSearch} aria-label="Tìm bài">
-          <span className="flex items-center gap-1.5"><Search /><span className="hidden sm:inline">Tìm bài…</span></span>
+      <div className="ml-auto flex items-center gap-1.5">
+        {total ? (
+          <div
+            className="hidden items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs text-muted-foreground lg:flex"
+            title={`Đã hoàn thành ${ids.length} / ${total} bài`}
+          >
+            <CheckCircle2 className="size-3.5 text-[var(--viz-ok)]" />
+            <span className="font-mono tabular-nums">
+              <strong className="font-medium text-foreground">{ids.length}</strong>/{total}
+            </span>
+          </div>
+        ) : null}
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 w-8 justify-center rounded-lg bg-card text-muted-foreground shadow-none sm:w-56 sm:justify-between"
+          onClick={openSearch}
+          aria-label="Tìm bài"
+        >
+          <span className="flex items-center gap-2">
+            <Search className="size-3.5" />
+            <span className="hidden text-xs sm:inline">Tìm bài, kỹ thuật…</span>
+          </span>
           <Kbd className="hidden sm:inline-flex">⌘K</Kbd>
         </Button>
-        <Button asChild variant="ghost" size="icon-sm"><a href="https://github.com/bthanhtung/leetcode" target="_blank" rel="noopener" aria-label="Mã nguồn trên GitHub"><GitHub /></a></Button>
-        <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label="Đổi giao diện sáng/tối">{theme === "dark" ? <Sun /> : <Moon />}</Button>
+        <Button asChild variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground">
+          <a href="https://github.com/bthanhtung/leetcode" target="_blank" rel="noopener" aria-label="Mã nguồn trên GitHub">
+            <GitHub />
+          </a>
+        </Button>
+        <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label="Đổi giao diện sáng/tối" className="text-muted-foreground hover:text-foreground">
+          {theme === "dark" ? <Sun /> : <Moon />}
+        </Button>
       </div>
     </header>
   );

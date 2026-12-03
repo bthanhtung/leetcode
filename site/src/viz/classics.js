@@ -586,8 +586,12 @@ reverse(nums, k, n - 1)`,
     k %= n;
     const rev = (l, r, line, msg) => {
       const x = l, y = r;
-      while (l < r) { [a[l], a[r]] = [a[r], a[l]]; l++; r--; }
-      T.step({ line, key: true, arrays: [A("nums", [...a], { range: [x, y] })], msg });
+      while (l < r) {
+        [a[l], a[r]] = [a[r], a[l]];
+        T.step({ line, arrays: [A("nums", [...a], { range: [x, y], hl: { [l]: "cur", [r]: "cur" }, ptr: ptrs({ l, r }) })], vars: { l, r }, msg: `Đổi chỗ nums[${l}] ↔ nums[${r}] trong đoạn [${x}..${y}].` });
+        l++; r--;
+      }
+      T.step({ line, key: true, arrays: [A("nums", [...a], { range: [x, y], hl: tones(range(x, y), "ok") })], msg });
     };
     T.step({ line: 1, arrays: [A("nums", nums)], vars: { k }, msg: `Xoay ${k} bước bằng ba lần đảo.` });
     rev(0, n - 1, 2, "Đảo cả mảng: k số cuối đã lên đầu nhưng ngược thứ tự.");

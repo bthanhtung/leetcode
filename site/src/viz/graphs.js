@@ -308,25 +308,36 @@ atlantic = cells reachable going uphill from bottom/right
 return cells in both`,
   run({ heights: a }, T) {
     const m = a.length, n = a[0].length;
-    const flood = (starts, label, tone, line) => {
-      const seen = new Set(), st = [...starts];
-      starts.forEach((s) => seen.add(s.join()));
-      while (st.length) {
-        const [r, c] = st.pop();
-        for (const [x, y] of DIRS) {
-          const i = r + x, j = c + y;
-          if (a[i]?.[j] === undefined || seen.has(i + "," + j) || a[i][j] < a[r][c]) continue;
-          seen.add(i + "," + j);
-          st.push([i, j]);
-        }
+    const flood = (starts, label, tone, line, prevHl = {}) => {
+      const seen = new Set();
+      let wave = [];
+      for (const [r, c] of starts) {
+        const key = `${r},${c}`;
+        if (!seen.has(key)) { seen.add(key); wave.push([r, c]); }
       }
-      T.step({ line, key: true, grids: [G("heights", a, { hl: cellTones([...seen], tone) })], msg: `${label}: leo ngược từ biển, được ${seen.size} ô.` });
+      let step = 0;
+      while (wave.length) {
+        step++;
+        const next = [];
+        for (const [r, c] of wave) {
+          for (const [x, y] of DIRS) {
+            const i = r + x, j = c + y, key = `${i},${j}`;
+            if (a[i]?.[j] === undefined || seen.has(key) || a[i][j] < a[r][c]) continue;
+            seen.add(key);
+            next.push([i, j]);
+          }
+        }
+        const curHl = { ...prevHl, ...cellTones([...seen], tone), ...cellTones(wave.map(([r, c]) => `${r},${c}`), "cur") };
+        T.step({ line, key: next.length === 0, grids: [G("heights", a, { hl: curHl })], vars: { "đợt": step, "đã tới": seen.size }, msg: `${label} (đợt ${step}): loang ngược từ biển, mở rộng ${wave.length} ô → tổng ${seen.size} ô.` });
+        wave = next;
+      }
       return seen;
     };
     const top = [], bot = [];
     for (let i = 0; i < m; i++) { top.push([i, 0]); bot.push([i, n - 1]); }
     for (let j = 0; j < n; j++) { top.push([0, j]); bot.push([m - 1, j]); }
-    const p = flood(top, "Thái Bình Dương", "c1", 1), q = flood(bot, "Đại Tây Dương", "c3", 2);
+    const p = flood(top, "Thái Bình Dương", "c1", 1);
+    const q = flood(bot, "Đại Tây Dương", "c3", 2, cellTones([...p], "c1"));
     const both = [...p].filter((x) => q.has(x));
     T.step({ line: 3, key: true, grids: [G("heights", a, { hl: { ...cellTones([...p], "c1"), ...cellTones([...q], "c3"), ...cellTones(both, "ok") } })], msg: `${both.length} ô chảy được ra cả hai biển.` });
     return both.map((x) => x.split(",").map(Number)).sort((x, y) => x[0] - y[0] || x[1] - y[1]);

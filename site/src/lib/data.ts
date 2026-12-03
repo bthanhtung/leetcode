@@ -44,3 +44,9 @@ export const LEVEL_TEXT: Record<Level, string> = {
   Medium: "text-[var(--level-medium)]",
   Hard: "text-[var(--level-hard)]",
 };
+
+export const LEVEL_BADGE: Record<Level, string> = {
+  Easy: "bg-[var(--level-easy-bg)] text-[var(--level-easy)]",
+  Medium: "bg-[var(--level-medium-bg)] text-[var(--level-medium)]",
+  Hard: "bg-[var(--level-hard-bg)] text-[var(--level-hard)]",
+};

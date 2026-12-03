@@ -50,7 +50,7 @@ export function parseInput(text) {
   return args;
 }
 
-export const MAX_FRAMES = 3000;
+export const MAX_FRAMES = 8000;
 
 export function trace(def, args) {
   const frames = [];

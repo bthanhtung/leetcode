@@ -1,7 +1,7 @@
 import { Moon, Network, Shuffle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
-import { LEVEL_TEXT, type Problem } from "@/lib/data";
+import { LEVEL_BADGE, type Problem } from "@/lib/data";
 import { go } from "@/lib/router";
 import { useTheme } from "@/lib/store";
 
@@ -35,7 +35,7 @@ export function CommandMenu({ problems }: { problems: Problem[] }) {
     <CommandItem key={p.slug} value={`${p.id} ${p.title} ${p.topics.join(" ")} ${p.approaches}`} onSelect={() => pick(() => go(`/p/${p.slug}`))}>
       <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">{p.id}</span>
       <span className="min-w-0 flex-1 truncate">{p.title}</span>
-      <span className={`shrink-0 text-xs ${LEVEL_TEXT[p.level]}`}>{p.level}</span>
+      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-medium ${LEVEL_BADGE[p.level]}`}>{p.level}</span>
     </CommandItem>
   )), [problems]);
   return (

@@ -26,8 +26,8 @@ export default function App() {
 
   return (
     <TooltipProvider delayDuration={250}>
-      <div className="flex min-h-dvh flex-col">
-        <Header />
+      <div className="flex min-h-dvh flex-col bg-background">
+        <Header total={problems?.length} />
         <main className="flex min-h-0 flex-1 flex-col"><ErrorBoundary key={route}>{page}</ErrorBoundary></main>
         {problems && <ErrorBoundary><CommandMenu problems={problems} /></ErrorBoundary>}
       </div>
